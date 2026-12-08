@@ -4,8 +4,9 @@ import { AuthContext } from '../Context/AuthContext'
 import DropdownAction from './DropdownAction'
 import { Input, Button, addToast, ToastProvider } from '@heroui/react'
 import { updateCommentApi } from '../Services/createComment'
+import { extractApiError } from '../Services/api'
 
-export default function Comment({ comment, postUserId, callback }) {
+export default function Comment({ comment, postId, postUserId, callback }) {
     const { userData } = useContext(AuthContext)
     const [editingComment, setEditingComment] = useState(false)
     const [editContent, setEditContent] = useState(comment?.content || '')
@@ -14,27 +15,29 @@ export default function Comment({ comment, postUserId, callback }) {
 
     if (!comment) return null
 
+    const isCommentOwner = userData?._id === comment?.commentCreator?._id
+    const isPostOwner = userData?._id === postUserId
+
     async function handleUpdateComment() {
         if (editContent.length < 2) return
         setLoading(true)
-        const response = await updateCommentApi(comment._id, { content: editContent })
-        if (response.message) {
-            comment.content = editContent 
-            setLoading(false)
+        const response = await updateCommentApi(postId, comment._id, editContent)
+        setLoading(false)
+        if (response?.success) {
+            comment.content = editContent
             setEditingComment(false)
             addToast({
-                    title: "Success",
-                    description: "Comment updated successfully",
-                    color: "success",
-                })
+                title: "Success",
+                description: response.message || "Comment updated successfully",
+                color: "success",
+            })
             if (typeof callback === 'function') await callback()
-        }
-        else{
+        } else {
             addToast({
-                    title: "Error",
-                    description: response.error || "Cannot update comment",
-                    color: "danger",
-                })
+                title: "Error",
+                description: extractApiError(response, "Cannot update comment"),
+                color: "danger",
+            })
         }
     }
 
@@ -62,9 +65,11 @@ export default function Comment({ comment, postUserId, callback }) {
                     date={comment.createdAt}
                 />
 
-                {userData?._id === comment?.commentCreator?._id && userData?._id === postUserId && (
+                {(isCommentOwner || isPostOwner) && (
                     <DropdownAction
+                        postId={postId}
                         commentId={comment._id}
+                        canEdit={isCommentOwner}
                         callback={callback}
                         onEditClick={() => setEditingComment(true)}
                     />

@@ -9,8 +9,8 @@ export default function AuthContextProvider({children}) {
 
   async function getLoggedUserData() {
     const response = await getUserDataApi(); 
-    if (response.message) {
-      setUserData(response.user);
+    if (response?.success && response?.data?.user) {
+      setUserData(response.data.user);
     }
   }
 
@@ -21,7 +21,7 @@ export default function AuthContextProvider({children}) {
   }, [isLoggedIn]);
 
   return (
-    <AuthContext.Provider value={{isLoggedIn, setIsLoggedIn, userData, setUserData}}>
+    <AuthContext.Provider value={{isLoggedIn, setIsLoggedIn, userData, setUserData, getLoggedUserData}}>
       {children}
     </AuthContext.Provider>
   );

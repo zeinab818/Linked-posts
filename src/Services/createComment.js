@@ -1,84 +1,50 @@
-import axios from "axios";
+import api from "./api";
 
-export async function createCommentApi(postId,commentContent) {
-    
-    try{
-        let {data}= await axios.post('https://linked-posts.routemisr.com/comments',{
-            post : postId,
-            content : commentContent,
-            },{
-            headers:{
-                token:localStorage.getItem('token'),
-            }
-        })
-        console.log(data);
-        return data;
-    
-    }
-    catch(err){
-        console.log(err.response.data);
-        return err.response.data;
-        
-    }
+export async function createCommentApi(postId, commentContent) {
+  try {
+    const formData = new FormData();
+    formData.append("content", commentContent);
+
+    const { data } = await api.post(`/posts/${postId}/comments`, formData);
+    return data;
+  } catch (err) {
+    return err.response?.data || { success: false, message: err.message };
+  }
 }
 
-
-export async function deleteCommentApi(commentId) {
-    
-    try{
-        let {data}= await axios.delete('https://linked-posts.routemisr.com/comments/'+ commentId ,{
-            headers:{
-                token:localStorage.getItem('token'),
-            }
-        })
-        console.log(data);
-        return data;
-    
-    }
-    catch(err){
-        console.log(err.response.data);
-        return err.response.data;
-        
-    }
+export async function deleteCommentApi(postId, commentId) {
+  try {
+    const { data } = await api.delete(`/posts/${postId}/comments/${commentId}`);
+    return data;
+  } catch (err) {
+    return err.response?.data || { success: false, message: err.message };
+  }
 }
-
-
 
 export async function getPostCommentsApi(postId) {
-    
-    try{
-        let {data}= await axios.get('https://linked-posts.routemisr.com/posts/'+ postId +'/comments' ,{
-            headers:{
-                token:localStorage.getItem('token'),
-            }
-        })
-        console.log(data);
-        return data;
-    
-    }
-    catch(err){
-        console.log(err.response.data);
-        return err.response.data;
-        
-    }
+  try {
+    const { data } = await api.get(`/posts/${postId}/comments`);
+    return data;
+  } catch (err) {
+    return err.response?.data || { success: false, message: err.message };
+  }
 }
 
-export async function updateCommentApi(commentId ,commentContent) {
-    try {
-        const res = await axios.put(
-            `https://linked-posts.routemisr.com/comments/${commentId}`,commentContent,
-            {
-                headers: {
-                    token: localStorage.getItem('token')
-                }
-            }
-        );
-        
-        console.log(res.data);
-        
-        return res.data;
-    } catch (error) {
-        console.error(error);
-        return { message: false };
-    }
+export async function updateCommentApi(postId, commentId, commentContent) {
+  try {
+    const formData = new FormData();
+    const content =
+      typeof commentContent === "string"
+        ? commentContent
+        : commentContent?.content || "";
+    formData.append("content", content);
+
+    const { data } = await api.put(
+      `/posts/${postId}/comments/${commentId}`,
+      formData
+    );
+    return data;
+  } catch (err) {
+    return err.response?.data || { success: false, message: err.message };
+  }
 }

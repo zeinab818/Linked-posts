@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useState } from 'react'
 import { useForm } from 'react-hook-form';
 import { sendRegisterData } from '../Services/authServices';
+import { extractApiError } from '../Services/api';
 import { Link, useNavigate } from 'react-router-dom';
 import { schema } from '../Schema/RegisterSchema';
 import { addToast, ToastProvider } from "@heroui/react";
@@ -31,22 +32,23 @@ export default function Register() {
 
     async function signUp(userData){
         setLoading(true);
+        setApiError(null);
         const response = await sendRegisterData(userData);
 
-        if(response.message){
+        if(response?.success){
             addToast({
                 title: "Registration Successful 🎉",
-                description: "Your account has been created successfully",
+                description: response.message || "Your account has been created successfully",
                 color: "success",
             });
             setTimeout(() => navigate('/login'), 1500);
 
         } else {
-
-            setApiError(response.error);
+            const errorMsg = extractApiError(response);
+            setApiError(errorMsg);
             addToast({
                 title: "Registration Failed ❌",
-                description: response.error || "Something went wrong",
+                description: errorMsg,
                 color: "danger",
             });
         }
@@ -56,7 +58,7 @@ export default function Register() {
     }
 
     return <>
-        {/* ✅ ToastProvider لازم يكون ظاهر مرة واحدة فوق */}
+
         <div className="fixed z-[100]">
             <ToastProvider placement={placement} toastOffset={placement.includes("top") ? 60 : 0} />
         </div>

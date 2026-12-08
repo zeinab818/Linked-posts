@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { addToast, Button, Input, ToastProvider } from "@heroui/react";
 import { UploadProfilePhotoApi } from "../Services/profileServices";
+import { extractApiError } from "../Services/api";
+import { AuthContext } from "../Context/AuthContext";
 
 export default function UploadPhoto() {
+  const { getLoggedUserData } = useContext(AuthContext);
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -25,19 +28,20 @@ export default function UploadPhoto() {
     setError(null);
 
     const formData = new FormData();
-    formData.append("photo", file); // نفس key اللي ال API متوقعه
+    formData.append("photo", file);
 
     const response = await UploadProfilePhotoApi(formData);
 
-    if (response.message) {
-        addToast({
-              title: "Success",
-              description: "Profile Photo is uploaded successfully" ,
-              color: "success",
-          })
+    if (response?.success) {
+      await getLoggedUserData();
+      addToast({
+        title: "Success",
+        description: response.message || "Profile Photo is uploaded successfully",
+        color: "success",
+      });
       navigate("/profile");
     } else {
-      setError(response.error || "Something went wrong");
+      setError(extractApiError(response));
     }
 
     setLoading(false);

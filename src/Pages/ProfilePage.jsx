@@ -15,7 +15,7 @@ export default function ProfilePage() {
   const { data: posts, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['userPosts', userId],
     queryFn: () => getUserPostsApi(userId),
-    select: (res) => res?.data?.user?.posts ?? res?.data?.posts ?? [],
+    select: (res) => res?.data?.data?.posts ?? res?.data?.user?.posts ?? res?.data?.posts ?? [],
     enabled: !!userId,            
     retry: 0,
     refetchOnMount: false,
@@ -71,7 +71,7 @@ export default function ProfilePage() {
         </div>
       </div>
 
-     {Array.isArray(posts) && posts.length > 0 ? (
+  {Array.isArray(posts) && posts.length > 0 ? (
   <div className="lg:w-1/2 md:w-2/3 sl:w-full mx-auto mt-5">
     {[...posts] // نعمل نسخة عشان ما نعدلش على الأصل
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) // الأحدث الأول

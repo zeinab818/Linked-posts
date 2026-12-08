@@ -24,7 +24,7 @@ export default function FeedPage() {
     const {data : posts ,isLoading ,isError,error,refetch}=useQuery({
         queryKey:['posts'],
         queryFn:getAllPostsApi,
-        select:(data)=>data?.data.posts,
+        select:(res)=>res?.data?.data?.posts ?? [],
         retry:0,
         refetchOnMount:false,
         refetchOnWindowFocus:false,
@@ -38,7 +38,7 @@ export default function FeedPage() {
             posts.map((post) => <PostCard key={post.id} post={post}
             commentLimit={false} callback={getAllPosts} /> )}
         </div> */}
-        <div className="div lg:w-1/2 md:w-2/3 sl:w-full mx-auto ">
+        <div className="lg:w-1/2 md:w-2/3 sl:w-full mx-auto ">
             <CreatePost callback={refetch}/>
             {isLoading? <LoaadingScreen/>: isError?
             <div className="div text-center min-h-screen text-3xl flex justify-center items-center flex-col gap-3">

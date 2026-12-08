@@ -12,7 +12,7 @@ import {
 
     export default function Navbar({mode,changeMood}) {
     const { isLoggedIn, setIsLoggedIn, setUserData } = useContext(AuthContext);
-    const [placement, setPlacement] = React.useState("top-center");
+    const [placement] = React.useState("top-center");
 
     const location = useLocation();
     const navigate = useNavigate();
@@ -25,10 +25,10 @@ import {
         setUserData(null);
         navigate("/login");
         setOpen(false); 
-         addToast({
-        title: "Logged Out",
-        description: "You logged out successfully",
-        color: "warning",
+        addToast({
+            title: "Logged Out",
+            description: "You logged out successfully",
+            color: "warning",
     });
     navigate("/login");
     setOpen(false);
@@ -104,7 +104,7 @@ import {
                 />
                 </svg>
             ) : (
-                // Hamburger Icon
+               
              <>
                 <svg
                 xmlns="http://www.w3.org/2000/svg"

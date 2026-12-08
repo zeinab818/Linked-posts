@@ -17,9 +17,8 @@ const router=createBrowserRouter([
   {path:'', element: <MainLayout/> , children:[
     {index:true , element: <ProtectedRoute><FeedPage/></ProtectedRoute>},
     {path:'profile' , element: <ProtectedRoute><ProfilePage/></ProtectedRoute>},
-    { path: 'uploadPhoto', element: <ProtectedRoute><UploadPhoto /></ProtectedRoute> },
-    { path: 'changePassword', element: <ProtectedRoute><ChangePassword /></ProtectedRoute> },
-
+    {path: 'uploadPhoto', element: <ProtectedRoute><UploadPhoto /></ProtectedRoute> },
+    {path: 'changePassword', element: <ProtectedRoute><ChangePassword /></ProtectedRoute> },
     {path:'post-details/:id' , element: <ProtectedRoute><PostDetailsPage/></ProtectedRoute>},
     {path:'*' , element: <NotFound/>},
   ]},

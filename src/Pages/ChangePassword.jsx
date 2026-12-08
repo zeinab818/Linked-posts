@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import {userChangePasswordApi} from './../Services/profileServices'
+import { extractApiError } from "../Services/api";
 import { useNavigate } from "react-router-dom";
 import { schemaChangePassword } from './../Schema/ChangePasswordShema';
 import { AuthContext } from "../Context/AuthContext";
@@ -31,18 +32,22 @@ export default function ChangePassword() {
     try {
       const res = await userChangePasswordApi(data);
 
-      if (res?.message) {
+      if (res?.success) {
         setIsLoggedIn(false)
         localStorage.removeItem("token");
         reset();
         addToast({
                     title: "Success",
-                    description: "Password Changed successfully" ,
+                    description: res.message || "Password Changed successfully" ,
                     color: "success",
                 })
         navigate("/login");
       } else {
-        alert(res?.error || "Something went wrong");
+        addToast({
+          title: "Error",
+          description: extractApiError(res),
+          color: "danger",
+        });
       }
     } catch (error) {
       console.error(error);

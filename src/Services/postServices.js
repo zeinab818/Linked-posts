@@ -1,69 +1,41 @@
-import axios from "axios";
+import api from "./api";
 
-
-export  function getAllPostsApi() {
-    
-        return axios.get('https://linked-posts.routemisr.com/posts',{
-            headers:{
-                token:localStorage.getItem('token'),
-                Authorization: "Bearer " + localStorage.getItem("token")
-            },
-            params:{
-                limit : 55,
-                sort : '-createdAt',
-            }
-        })   
+export function getAllPostsApi() {
+  return api.get("/posts", {
+    params: {
+      limit: 55,
+      sort: "-createdAt",
+    },
+  });
 }
 
-
-
 export function getSinglePostsApi(postId) {
-    
-        return axios.get('https://linked-posts.routemisr.com/posts/'+ postId,{
-            headers:{
-                token:localStorage.getItem('token')
-            }
-            
-        })
-
+  return api.get(`/posts/${postId}`);
 }
 
 export async function deletePostApi(postId) {
-    
-    try{
-        let {data}= await axios.delete('https://linked-posts.routemisr.com/posts/'+ postId ,{
-            headers:{
-                token:localStorage.getItem('token'),
-                Authorization: "Bearer " + localStorage.getItem("token") 
-            }
-        })
-        console.log(data);
-        return data;
-    
-    }
-    catch(err){
-        console.log(err.response.data);
-        return err.response.data;
-        
-    }
+  try {
+    const { data } = await api.delete(`/posts/${postId}`);
+    return data;
+  } catch (err) {
+    return err.response?.data || { success: false, message: err.message };
+  }
 }
 
-
 export async function updatePostApi(postId, formData) {
-    try {
-        const res = await axios.put(
-            `https://linked-posts.routemisr.com/posts/${postId}`,
-            formData,
-            {
-                headers: {
-                    token: localStorage.getItem('token')
-                }
-            }
-        );
+  try {
+    const { data } = await api.put(`/posts/${postId}`, formData);
+    return data;
+  } catch (err) {
+    return err.response?.data || { success: false, message: err.message };
+  }
+}
 
-        return res.data;
-    } catch (error) {
-        console.error(error);
-        return { message: false };
-    }
+export async function toggleLikePostApi(postId) {
+  try {
+    const { data } = await api.put(`/posts/${postId}/like`);
+    return data;
+  } catch (err) {
+    return err.response?.data || { success: false, message: err.message };
+  }
 }

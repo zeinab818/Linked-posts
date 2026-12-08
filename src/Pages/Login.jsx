@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import React, { useContext, useState } from 'react'
 import { useForm } from 'react-hook-form';
 import { sendLoginData } from '../Services/authServices';
+import { extractApiError } from '../Services/api';
 import { Link, useNavigate } from 'react-router-dom';
 import { schema } from '../Schema/LoginSchema';
 import { AuthContext } from '../Context/AuthContext';
@@ -32,22 +33,24 @@ const {handleSubmit , register , formState:{errors , touchedFields}}= useForm({
     async function signIn(userData){
 
         setLoading(true);
+        setApiError(null);
         const response= await sendLoginData(userData);
-        if(response.message){
-            localStorage.setItem('token', response.token);
+        if(response?.success && response?.data?.token){
+            localStorage.setItem('token', response.data.token);
             setIsLoggedIn(true);
             addToast({
                 title: "Login Successful 🎉",
-                description: "You login successfully",
+                description: response.message || "You login successfully",
                 color: "success",
             });
             setTimeout(() =>navigate('/') ,2000)
         }
         else{
-            setApiError(response.error)
+            const errorMsg = extractApiError(response);
+            setApiError(errorMsg)
             addToast({
                 title: "Login Failed ❌",
-                description: response.error || "Something went wrong",
+                description: errorMsg,
                 color: "danger",
             });
 

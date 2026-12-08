@@ -25,7 +25,7 @@ export default function PostDetailsPage() {
         const {data : post ,isLoading ,isError,error,refetch}=useQuery({
         queryKey:['post',id],
         queryFn:()=>getSinglePostsApi(id),
-        select:(data)=>data?.data.post,
+        select:(res)=>res?.data?.data?.post,
         retry:0,
         refetchOnMount:false,
         refetchOnWindowFocus:false,

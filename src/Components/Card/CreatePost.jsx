@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Button, Spinner } from '@heroui/react'
 import { createPostApi } from '../../Services/createPostService'
 import { updatePostApi } from '../../Services/postServices'
+import { extractApiError } from '../../Services/api'
 import { addToast, ToastProvider } from "@heroui/toast";
 
 export default function CreatePost({ callback, initialData, cancelEdit }) {
@@ -30,7 +31,7 @@ export default function CreatePost({ callback, initialData, cancelEdit }) {
             ? await updatePostApi(initialData.id, formData)
             : await createPostApi(formData)
 
-        if (response.message) {
+        if (response?.success) {
             await callback()
             setPostBody('')
             setImage(null)
@@ -38,20 +39,17 @@ export default function CreatePost({ callback, initialData, cancelEdit }) {
             if (cancelEdit) cancelEdit()
             addToast({
                 title: "Success",
-                description: initialData ? "Post updated successfully" : "Post created successfully",
+                description: response.message || (initialData ? "Post updated successfully" : "Post created successfully"),
                 color: "success",
             })
         } else {
 
             addToast({
                 title: "Error",
-                description: "Something went wrong, please try again.",
+                description: extractApiError(response, "Something went wrong, please try again."),
                 color: "danger",
             })
-           
-     
         }
-         
         setLoading(false)
 
     }
@@ -64,10 +62,9 @@ export default function CreatePost({ callback, initialData, cancelEdit }) {
 
 
     return <>
-          <div className="fixed z-[100]">
+        <div className="fixed z-[100]">
             <ToastProvider placement={placement} toastOffset={placement.includes("top") ? 60 : 0} />
-          </div>
-
+        </div>
         <div className="relative bg-white w-full rounded-md shadow-md py-3 px-3 my-5 dark:bg-gray-700">
             <form onSubmit={handleSubmit}>
                 <textarea
@@ -95,14 +92,12 @@ export default function CreatePost({ callback, initialData, cancelEdit }) {
                         </svg>
                     </div>
                 )}
-
                 <div className="flex justify-between items-center mt-4">
                     <label className="cursor-pointer hover:text-blue-600 flex items-center gap-3">
                         <input type="file" hidden onChange={handleImage} />
                         <span>Image</span>
                     </label>
-                    <div className="flex gap-2">
-                        
+                    <div className="flex gap-2">          
                         <Button type="submit" color="primary" className='dark:bg-gray-900'>
                             {initialData ? 'Update' : 'Post'}
                         </Button>
@@ -113,7 +108,6 @@ export default function CreatePost({ callback, initialData, cancelEdit }) {
                         )}
                     </div>
                 </div>
-
                 {loading && (
                     <div className="absolute inset-0 flex justify-center items-center bg-gray-300/50">
                         <Spinner />
