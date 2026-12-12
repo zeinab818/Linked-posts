@@ -5,7 +5,7 @@ import DropdownAction from './DropdownAction'
 import { Input, Button, addToast, ToastProvider } from '@heroui/react'
 import { updateCommentApi } from '../Services/createComment'
 import { extractApiError } from '../Services/api'
-
+import userGirl from "../assets/userGirl.png"
 export default function Comment({ comment, postId, postUserId, callback }) {
     const { userData } = useContext(AuthContext)
     const [editingComment, setEditingComment] = useState(false)
@@ -59,9 +59,17 @@ export default function Comment({ comment, postId, postUserId, callback }) {
             <div className="flex justify-between items-center">
 
                 {/* <PostHeader name={comment.commentCreator.name} photo={comment.commentCreator.photo} date={comment.createdAt} /> */}
-                <PostHeader
+               <PostHeader
                     name={comment.commentCreator.name}
-                    photo={comment.commentCreator._id === userData?._id ? userData.photo : comment.commentCreator.photo}
+                    photo={
+                        comment.commentCreator.gender?.toLowerCase() === "male"
+                            ? (
+                                comment.commentCreator._id === userData?._id
+                                    ? userData?.photo
+                                    : comment.commentCreator?.photo
+                            )
+                            : userGirl
+                    }
                     date={comment.createdAt}
                 />
 

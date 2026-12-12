@@ -9,8 +9,8 @@ import { createCommentApi, getPostCommentsApi } from '../Services/createComment'
 import { extractApiError } from '../Services/api'
 import DropdownAction from './DropdownAction'
 import CreatePost from './Card/CreatePost'
-
-
+ 
+import userGirl from "../assets/userGirl.png"
 export default function PostCard({ post, commentLimit, callback }) {
     const { userData } = useContext(AuthContext)
     const inputRef = useRef(null)
@@ -103,11 +103,17 @@ export default function PostCard({ post, commentLimit, callback }) {
 
         <div className="bg-white dark:bg-gray-900 dark:text-gray-100 w-full rounded-md shadow-md h-auto py-3 px-3 my-5">
             <div className="flex justify-between items-center h-16 w-full">
-                <PostHeader
-                    photo={userData?._id === post?.user?._id ? userData?.photo : post?.user?.photo}
+                
+              <PostHeader
+                    photo={
+                        post?.user?.gender === "male"
+                            ? post?.user?.photo
+                            : userGirl
+                    }
                     name={post?.user?.name}
                     date={new Date(post.createdAt).toISOString()}
                 />
+                            
 
 
                 {userData?._id === post?.user?._id && (

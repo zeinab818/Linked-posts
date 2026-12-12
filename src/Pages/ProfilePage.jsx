@@ -6,7 +6,7 @@ import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger } from '@
 import { NavLink, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useContext } from "react";
-
+import userGirl from "../assets/userGirl.png"
 export default function ProfilePage() {
   const { userData } = useContext(AuthContext);
   const { id } = useParams();
@@ -38,10 +38,15 @@ export default function ProfilePage() {
       <div className="dark:bg-gray-700 dark:text-gray-100 mt-8 py-5 px-3 bg-gray-200 rounded-3xl text-2xl lg:w-1/2 md:w-2/3 sm:w-full mx-auto">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 dark:text-gray-100">
-            <img
-              src={userData?.photo || ''}
-              alt={userData?.name}
-              className="w-10 h-10 rounded-full object-cover"/>
+           <img
+            src={
+                userData?.gender?.toLowerCase() === "male"
+                    ? userData?.photo || ""
+                    : userGirl
+            }
+            alt={userData?.name || "User"}
+            className="w-10 h-10 rounded-full object-cover"
+        />
             <span className="font-semibold">{userData?.name || " "}</span>
           </div>
           <Dropdown>
